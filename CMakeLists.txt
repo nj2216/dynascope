@@ -1,0 +1,40 @@
+cmake_minimum_required(VERSION 3.16)
+project(DynaScope C CXX)
+
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  message(FATAL_ERROR "DynaScope currently supports Linux only.")
+endif()
+if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|amd64|AMD64")
+  message(FATAL_ERROR "DynaScope currently supports Linux x86-64 only.")
+endif()
+
+find_package(DynamoRIO CONFIG REQUIRED)
+configure_DynamoRIO_global(OFF ON)
+
+function(add_dynamorio_client target source language)
+  if(language STREQUAL "CXX")
+    add_library(${target} SHARED ${source})
+    set_target_properties(${target} PROPERTIES CXX_STANDARD 11 CXX_STANDARD_REQUIRED YES)
+  else()
+    add_library(${target} SHARED ${source})
+    set_target_properties(${target} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES)
+  endif()
+  configure_DynamoRIO_client(${target})
+  use_DynamoRIO_extension(${target} drmgr)
+  target_include_directories(${target} PRIVATE ${PROJECT_SOURCE_DIR}/common)
+endfunction()
+
+add_dynamorio_client(inscount clients/instruction_count/client.c C)
+add_dynamorio_client(opcode_frequency clients/opcode_frequency/client.cpp CXX)
+add_dynamorio_client(bbcount clients/basic_block_count/client.c C)
+add_dynamorio_client(branch_count clients/branch_count/client.c C)
+add_dynamorio_client(call_trace clients/call_trace/client.c C)
+add_dynamorio_client(call_edges clients/call_edges/client.c C)
+add_dynamorio_client(memory_operand_count clients/memory_operand_count/client.c C)
+add_dynamorio_client(syscall_trace clients/syscall_trace/client.c C)
+add_dynamorio_client(instrace clients/instruction_trace/client.c C)
+add_dynamorio_client(bbtrace clients/basic_block_trace/client.c C)
+
+install(TARGETS inscount opcode_frequency bbcount branch_count call_trace call_edges
+        memory_operand_count syscall_trace instrace bbtrace
+        LIBRARY DESTINATION clients)
