@@ -97,7 +97,7 @@ For more detail, see [docs/architecture.md](docs/architecture.md).
 
 - Change `bbcount` to report a minimum or maximum count.
 - Add a limit to `instrace` or `bbtrace`.
-- Extend `branch_count` to track taken and not-taken branches.
+- Try changing `branch_count` to include branch addresses or target addresses in the output.
 - Add thread-specific counters to `inscount`.
 - Convert runtime addresses in a trace into module-relative addresses.
 - Replace a clean call with faster inline instrumentation.
